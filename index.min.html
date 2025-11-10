@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LogVisit</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 2rem;
+    }
+
+    .contador {
+      font-size: 3rem;
+      margin-top: 10px;
+      color: #38bdf8;
+    }
+  </style>
+
+  <!-- Firebase SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-database-compat.js"></script>
+</head>
+
+<body>
+  <h1>👁 LogVisit</h1>
+  <p>Contador de visitas únicas</p>
+  <div class="contador" id="contador">0</div>
+
+  <script>
+    // 🔥 Configuração do Firebase (adicione o databaseURL do seu projeto)
+    const firebaseConfig = {
+      apiKey: "AIzaSyD8KIHwOy-zQc6HzE8KOye4Kqh2Fi4Xo8I",
+      authDomain: "logvisit-1.firebaseapp.com",
+      databaseURL: "https://logvisit-1-default-rtdb.firebaseio.com", // ✅ importante!
+      projectId: "logvisit-1",
+      storageBucket: "logvisit-1.appspot.com", // ✅ corrigido domínio
+      messagingSenderId: "368305947247",
+      appId: "1:368305947247:web:2b3d1662a88feda9fc439a"
+    };
+
+    // Inicializar Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // 🧠 Registrar visita única
+    async function registrarVisita() {
+      try {
+        // Evita registrar novamente se já visitou localmente
+        if (localStorage.getItem("visitou_logvisit") === "1") {
+          console.log("Visita já registrada localmente.");
+          return;
+        }
+
+        // Obter IP público do visitante
+        const ip = await fetch("https://api.ipify.org?format=json")
+          .then(res => res.json())
+          .then(data => data.ip);
+
+        console.log("IP detectado:", ip);
+
+        // Verificar se esse IP já foi registrado
+        const snapshot = await db.ref("visitas").orderByChild("ip").equalTo(ip).once("value");
+
+        if (!snapshot.exists()) {
+          // Registrar nova visita
+          const ref = db.ref("visitas").push();
+          await ref.set({
+            ip: ip,
+            timestamp: Date.now()
+          });
+
+          console.log("Nova visita registrada:", ip);
+          localStorage.setItem("visitou_logvisit", "1");
+        } else {
+          console.log("Visita já registrada pra esse IP:", ip);
+        }
+
+      } catch (e) {
+        console.error("Erro ao registrar visita:", e);
+      }
+    }
+
+    // 🧮 Atualizar contador em tempo real
+    function contarVisitas() {
+      const ref = db.ref("visitas");
+      ref.on("value", snapshot => {
+        const total = snapshot.numChildren();
+        document.getElementById("contador").textContent = total;
+      });
+    }
+
+    // 🚀 Executar
+    registrarVisita();
+    contarVisitas();
+  </script>
+</body>
+</html>
