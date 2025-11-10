@@ -31,6 +31,7 @@
   <!-- Firebase SDKs -->
   <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-database-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.1/firebase-app-check-compat.js"></script>
 </head>
 
 <body>
@@ -52,6 +53,12 @@
 
     // Inicializar Firebase
     firebase.initializeApp(firebaseConfig);
+    // 🔒 Ativar App Check com reCAPTCHA v3
+    const appCheck = firebase.appCheck();
+    appCheck.activate(
+      '6LcxkQgsAAAAADsRjGdFJDxPZaXrH8h39UVbF7_c', // chave pública
+       true // habilita modo de debug local
+  );
     const db = firebase.database();
 
     // 🧠 Registrar visita única
@@ -107,3 +114,4 @@
   </script>
 </body>
 </html>
+
